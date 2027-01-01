@@ -123,10 +123,14 @@ Decaid Settings > Plugins" until a later press succeeds, and offers the in-page
 grant. The grant is a host setting, not a manifest permission.
 
 The setting is stored with the USB power setting in the plugin's namespaced
-`pluginStorage` and survives plugin reload. Decaid's `/api/v1/data/export`
-currently omits plugin storage namespaces (its `store.json` section lists only
-the REST key-value store), so this setting, like USB power, is not carried by a
-Decaid backup. Re-enable it after restoring onto a new device.
+`pluginStorage` and survives plugin reload. Decaid builds that include
+decentespresso/decaid#1347 (merged 2026-12-08) carry host-owned plugin storage
+in `/api/v1/data/export` and restore/sync inside the existing `store.json`
+representation, so this setting, like USB power, is included in a Decaid
+backup. Older Decaid builds omit plugin storage namespaces from the export;
+on those builds re-enable the setting after restoring onto a new device. The
+`1d74fbf7a5eb3a5ba5208b4147aea136726a4909` host this repository currently pins
+predates #1347, so CI does not exercise the backup path.
 
 ### Switching from Decaid's built-in Skale driver
 
