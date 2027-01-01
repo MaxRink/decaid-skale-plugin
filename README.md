@@ -12,7 +12,7 @@ those remain outside this plugin and its matcher never claims them.
 
 ## Installation
 
-Version 0.4.1 requires a Decaid build containing the runtime-v2 plugin contract
+Version 0.4.2 requires a Decaid build containing the runtime-v2 plugin contract
 (BLE `bindDriver`, four-binding admission, session `publishInfo`, validated
 driver `surfaces`, `pluginStorage`) and the `log` and `notifications`
 permissions. Decaid main has all of them from the native notification center
