@@ -5,6 +5,11 @@ runtime-v2 plugin API. The host bundle contains `manifest.json` and
 root-level `plugin.js`. Use the ZIP produced by `npm run package` for
 installation.
 
+This plugin is only for Skale BLE scales: its matcher claims devices whose
+advertised name starts with `Skale` and connects over BLE service `ff08`. It
+does not support Half Decent Scale (HDS), Decent Scale, or other scale models;
+those remain outside this plugin and its matcher never claims them.
+
 ## Installation
 
 Version 0.4.1 requires a Decaid build containing the runtime-v2 plugin contract
@@ -14,7 +19,7 @@ permissions. Decaid main has all of them from the native notification center
 (decentespresso/decaid#1003, 2026-11-03); CI runs against main at
 `1d74fbf7a5eb3a5ba5208b4147aea136726a4909` (2026-11-23). Older hosts reject the
 unknown `notifications` permission and do not load the plugin; stay on 0.4.0
-there. The stable `0.8.8` release predates the settings-surface and Scale
+there. Decaid's stable `0.8.8` release predates the settings-surface and Scale
 metadata pieces.
 
 Updating from 0.4.0 adds the `log` and `notifications` permissions, so Decaid
@@ -187,17 +192,27 @@ CI checks the vendored copy against the pinned kit with `vendor.mjs check`.
 
 ## Development
 
+Requires Node 22, 24 or 26 and Python 3 (for the package test). Playwright and
+its Chromium browser are only needed for the browser contract checks.
+
 ```sh
+npm ci
+node --check plugin.js
 npm test
+python3 -m unittest discover -s test -p package_plugin_test.py
 npm run package
 ```
+
+`npm test` runs the protocol/session suite only; the Python command checks the
+package root and deterministic ZIP, and `npm run package` prints the archive
+path under `dist/`.
 
 Browser contract checks use a fake GATT session and Playwright Chromium; they do
 not require a physical scale:
 
 ```bash
 npm ci
-npx playwright install --with-deps chromium
+npx playwright install chromium   # on Linux CI: add --with-deps
 npm run test:browser
 ```
 
@@ -223,6 +238,9 @@ BLE admission refused at connect time (stale_session before the plugin runs).
 The square-button cases bind a fake host API on `localhost:8080` for the duration
 of the test.
 The host is pinned to Decaid main `1d74fbf7a5eb3a5ba5208b4147aea136726a4909`.
+The exact host-contract commands are in `.github/workflows/ci.yml`; running them
+locally needs Flutter 3.47.9 and a Decaid checkout at that pinned commit, so they
+are separate from `npm test`.
 
 The package is a ZIP containing only the manifest, plugin source, README and
 GPL-3.0 license. The generated ZIP is not a release or a hardware-validation
